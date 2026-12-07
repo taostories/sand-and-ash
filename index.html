@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>砂烬 · Sand and Ash</title>
+
+<style>
+  :root { color-scheme:light; --paper:#f3efe6; --ink:#302c26; --muted:#6d6255; --rule:#c5baab; --gold:#e5cba0; --serif:Baskervville,"Songti SC","Noto Serif CJK SC",SimSun,serif; font-family:Geist,"Microsoft YaHei","PingFang SC",sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); }
+  main { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; width:min(1120px,90%); margin:auto; padding:24px 0 max(32px,env(safe-area-inset-bottom)); }
+  header,.identity,.controls,.paging,.heading { display:flex; align-items:center; }
+  header,.controls { justify-content:space-between; gap:12px; }
+  header { border-bottom:1px solid var(--rule); padding-bottom:12px; }
+  .identity { gap:16px; }
+  h1,h2,p { margin:0; }
+  h1 { font:600 32px/1.25 var(--serif); letter-spacing:.14em; }
+  .english { font:14px var(--serif); letter-spacing:.12em; color:var(--muted); }
+  button { font:inherit; font-size:14px; cursor:pointer; color:inherit; background:transparent; border:0; min-height:44px; padding:8px 12px; }
+  button:focus-visible { outline:2px solid #a46b35; outline-offset:3px; }
+  button:hover:enabled { text-decoration:underline; text-underline-offset:4px; }
+  button:disabled { opacity:.4; cursor:default; }
+  #game { width:100%; padding:0; position:relative; isolation:isolate; user-select:none; touch-action:manipulation; }
+  #scenery { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; background:#182027; }
+  #scenery img { position:absolute; width:100%; height:100%; object-fit:cover; }
+  @media (orientation:portrait) { #scenery img { object-fit:contain; } }
+  #game > header { color:white; background:linear-gradient(rgb(0 0 0 / .68),transparent); text-shadow:0 1px 4px #171614; }
+  #game > header .counter { color:#f0e9dc; }
+  #game > header { border:0; padding:6px clamp(12px,3vw,48px); gap:8px; flex-wrap:wrap; }
+  #game > header h2 { font:500 16px/1.4 var(--serif); }
+  #game .controls { margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px; }
+  .stage { flex:1; }
+  #portraits { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+  #portraits img { position:absolute; bottom:0; left:50%; height:min(85svh,119vw); translate:-50% 0; transform:scale(var(--scale,1)); scale:var(--facing,1) 1; transform-origin:center bottom; filter:brightness(var(--light,1)); }
+  #portraits.paired img { height:min(85svh,70vw); }
+  #portraits.paired #leadPortrait { left:26%; --facing:-1; }
+  #portraits.paired :is(#partnerPortrait,.departing) { left:74%; }
+  #portraits .listening { --scale:.92; --light:.63; }
+  @media (orientation:portrait) {
+    #portraits img { bottom:19svh; height:min(59svh,102vw); }
+    #portraits.paired img { bottom:25svh; height:min(52svh,75vw); }
+    #portraits.paired [data-name="法夫纳"] { height:min(52svh,65vw); }
+  }
+  @media (prefers-reduced-motion:no-preference) { #portraits img { transition:filter 160ms ease-out, transform 160ms ease-out; } }
+  body:has(#activity[open]) #portraits { visibility:hidden; }
+  #game:has(#intro:not([hidden])) > header { display:none; }
+  #game:has(#intro:not([hidden])) > .stage { flex:0; }
+  #intro { flex:1; position:relative; isolation:isolate; display:grid; place-items:center; text-align:center; font-family:var(--serif); outline:none; color:#fff8e9; text-shadow:0 2px 12px #241e1a; }
+  #intro::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; backdrop-filter:blur(8px) brightness(.66); }
+  @media (prefers-reduced-motion:no-preference) {
+    #intro:not([hidden])::before { animation:chapter-focus 2500ms ease-in-out both; }
+    @keyframes chapter-focus {
+      0% { backdrop-filter:blur(13px) brightness(.70); }
+      55% { backdrop-filter:blur(7px) brightness(.62); }
+      100% { backdrop-filter:blur(0) brightness(1); }
+    }
+  }
+  #intro h2 { font-size:clamp(30px,5vw,56px); }
+  #introSummary { max-width:30em; margin:16px auto 0; padding-inline:12px; color:#fff3df; font-size:clamp(16px,2vw,20px); line-height:1.7; text-wrap:balance; }
+  h2 { font:600 20px/1.4 var(--serif); letter-spacing:.06em; }
+  .counter { font:14px Georgia,serif; color:var(--muted); font-variant-numeric:tabular-nums; order:1; }
+  #reading { position:relative; isolation:isolate; color:#fafafa; }
+  #reading::before { content:""; position:absolute; z-index:-1; inset:-8svh 0 0; pointer-events:none; background:linear-gradient(to bottom,rgba(10,11,12,0),rgba(10,11,12,.04) 13%,rgba(10,11,12,.16) 28%,rgba(10,11,12,.38) 43%,rgba(10,11,12,.63) 58%,rgba(10,11,12,.81) 73%,rgba(10,11,12,.92) 89%,rgba(10,11,12,.95)); }
+  #game:has(#choices[hidden]), #game:has(#intro:not([hidden])) { cursor:pointer; }
+  article { display:flex; flex-direction:column; height:clamp(160px,24svh,228px); padding:clamp(78px,12svh,108px) 4vw max(14px,env(safe-area-inset-bottom)); }
+  #passage { width:min(100%,1240px); margin:auto; min-height:0; max-height:100%; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  #subtitle { text-align:center; }
+  #who,#line { display:inline; }
+  #who:not(:empty) { margin-right:.85em; white-space:nowrap; }
+  #who { color:#c1bfb9; font-size:clamp(16px,1.7vw,23px); font-weight:600; letter-spacing:.025em; }
+  #who:empty { display:none; }
+  #line { font:500 clamp(16px,1.7vw,22px)/1.56 "Microsoft YaHei","PingFang SC",sans-serif; letter-spacing:.025em; white-space:pre-line; cursor:pointer; }
+  #game:has(#choices:not([hidden])) :is(#reading,#counter) { display:none; }
+  #choices, #ending { position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:min(520px,84vw); display:grid; gap:16px; }
+  :is(#choices,#ending) button { min-height:clamp(56px,8svh,78px); padding:12px 24px; color:#fff7e5; font:500 clamp(18px,2vw,26px)/1.5 var(--serif); letter-spacing:.07em; border:1px solid #ebdab889; border-radius:3px; background:rgba(23,32,32,.56); backdrop-filter:blur(9px); text-shadow:0 1px 4px #182021; }
+  :is(#choices,#ending) button:is(:hover,:focus-visible) { background:rgba(32,42,41,.76); border-color:#f0d7a2; text-decoration:none; }
+  #game:has(#ending:not([hidden])) { cursor:default; }
+  #game:has(#ending:not([hidden])) > header { display:none; }
+  #ending { width:100%; color:#fff7e5; text-align:center; text-shadow:0 2px 8px #161310; }
+  #ending #lastWords { display:inline-flex; justify-content:center; align-items:center; margin:auto; background:transparent; backdrop-filter:none; border:0; padding:0; min-height:54px; font:500 clamp(17px,5.7vw,40px)/1.5 var(--serif); letter-spacing:0; color:inherit; text-decoration:none; }
+  #ending #lastWords:disabled { opacity:1; cursor:default; }
+  #lastWords span { position:relative; margin-inline:.035em; display:block; width:1em; height:1em; color:transparent; text-shadow:none; }
+  #lastWords span::before { content:""; position:absolute; inset:0; background:#39291f; mask:url("封面/终幕整句-封面笔迹.webp?v=82") var(--ink-position) center / 1300% 100% no-repeat; }
+  #lastWords { position:relative; --wordmark-width:3.564583em; --stroke-light:drop-shadow(0 0 .65px #ffdc94) drop-shadow(0 0 1.3px #f0c47e) drop-shadow(0 0 2.4px #c89450); }
+  #lastWords span { filter:var(--stroke-light); }
+  #lastWords .titleGlyph { display:grid; place-items:center; }
+  #lastWords .coverGlyph::before { content:none; }
+  .coverGlyph img { position:absolute; left:50%; top:50%; width:2.2em; height:auto; max-width:none; transform:translate(var(--ink-left),-50%); }
+  .sandGlyph { --ink-left:-22.5%; }
+  .ashGlyph { --ink-left:-72.4%; }
+  .sandGlyph img { clip-path:polygon(0 0,50% 0,50% 50%,40% 100%,0 100%); }
+  .ashGlyph img { clip-path:polygon(50% 0,100% 0,100% 100%,40% 100%,50% 50%); }
+  #lastWords::after { content:""; position:absolute; left:50%; top:50%; width:var(--wordmark-width); aspect-ratio:1711/613; transform:translate(-50%,-50%); pointer-events:none; opacity:0;
+    mask:url("封面/砂烬-疏排.webp") center/contain no-repeat; background:linear-gradient(106deg,transparent 39%,#e9a845 48%,#fff0b2 51%,transparent 60%) 100% 0/240% 100% no-repeat; }
+  #ending.scattering #lastWords::after { animation:end-glint 680ms ease-out 1750ms both; }
+  @keyframes end-glint { 0% { background-position:100% 0; opacity:0; } 18% { opacity:1; } 72% { opacity:.7; } 100% { background-position:0 0; opacity:0; } }
+  #cover.returning { position:fixed; inset:0; z-index:2; }
+  #cover.returning h1 { visibility:hidden; }
+  #endActions { position:absolute; left:0; right:0; top:calc(100% + 3svh); }
+  #endActions nav { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:12px auto 0; }
+  #endActions nav button { min-height:40px; font-size:14px; padding:6px 12px; }
+  #ending.scattering span { animation:last-wind 520ms ease-in var(--delay,0ms) both; }
+  #ending.scattering .titleGlyph { animation:last-title 780ms cubic-bezier(.22,.7,.2,1) 1050ms both; }
+  @keyframes last-wind { to { opacity:0; transform:translate(.85em,-.35em); filter:blur(3px); } }
+  @keyframes last-title { to { transform:translateX(var(--slide)) scale(1.620265); } }
+  @media (prefers-reduced-motion:reduce) {
+    #ending.scattering span { animation:none; opacity:0; }
+    #ending.scattering .titleGlyph { animation:none; opacity:1; transform:translateX(var(--slide)) scale(1.620265); }
+    #ending.scattering #lastWords::after { animation:none; }
+  }
+  #game:has(#ending:not([hidden])) #scenery::after { content:""; position:absolute; inset:0; background:rgb(11 15 17 / .52); }
+  .paging { flex-wrap:wrap; gap:8px; }
+  .primary { background:var(--gold); color:#312c24; border-radius:3px; padding-inline:20px; }
+  [hidden] { display:none!important; }
+  dialog { width:min(350px,88vw); border:1px solid var(--rule); border-radius:4px; background:var(--paper); color:var(--ink); padding:24px; }
+  dialog::backdrop { background:rgb(41 35 27 / .38); }
+  dialog header { margin-bottom:8px; }
+  #chapterList button { width:100%; text-align:left; border-bottom:1px solid var(--rule); }
+  #cover { text-align:center; justify-content:center; align-items:center; gap:24px; font-family:var(--serif); }
+  #cover h1 { font-size:clamp(64px,10vw,108px); font-weight:500; letter-spacing:0; }
+  #cover .english { font-size:20px; }
+  .epigraph { line-height:1.9; }
+  .cover-actions { display:grid; width:min(240px,100%); gap:8px; }
+  .cover-actions button { border:1px solid var(--rule); border-radius:3px; font-size:16px; }
+  #start { background:var(--ink); color:var(--paper); }
+  #profiles { width:min(560px,92vw); max-height:84svh; }
+  #profiles header { position:sticky; top:-24px; background:var(--paper); }
+  #bios p { font:16px/1.85 var(--serif); margin-top:16px; }
+  #bios p:has(img) { display:flow-root; }
+  #bios img { float:left; width:76px; height:96px; object-fit:cover; object-position:top; margin:3px 14px 4px 0; }
+  @media(max-width:600px) { main { width:92%; padding-top:12px; padding-bottom:max(16px,env(safe-area-inset-bottom)); } #game .identity { gap:8px; } #game .controls button { padding-inline:6px; } article { height:clamp(220px,38svh,286px); padding-top:clamp(92px,16svh,122px); padding-inline:3vw; } .choices { flex-direction:column; align-items:stretch; } }
+</style>
+<link rel="stylesheet" href="activities.css?v=1206-r87">
+<link rel="stylesheet" href="cover.css?v=1206-r85">
+<main id="cover">
+  <div class="cover-river" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="cursor-sand" aria-hidden="true"><i></i><i></i><b></b></div>
+  <div class="cover-art" role="group" aria-label="封面人物">
+    <button type="button" class="joe" aria-label="老乔" aria-pressed="false" data-line="爱惜点手。这地方，手烂了，就活不下去。"><img src="封面/群像/老乔.webp" alt=""></button>
+    <button type="button" class="fafner" aria-label="法夫纳" aria-pressed="false" data-line="走了！早到一天，早淘一天金子！"><img src="封面/群像/法夫纳.webp" alt=""></button>
+    <button type="button" class="moros" aria-label="莫罗斯" aria-pressed="false" data-line="能凑够莉娜的药钱就行。"><img src="封面/群像/莫罗斯.webp" alt=""></button>
+    <button type="button" class="martha" aria-label="玛莎" aria-pressed="false" data-line="第三天傍晚，他脚边轻轻落下半块麦饼。"><img src="封面/群像/玛莎.webp" alt=""></button>
+    <button type="button" class="merchant" aria-label="补给站老板" aria-pressed="false" data-line="月息三成，利滚利。签个字据，东西拿走。"><img src="封面/群像/老板.webp" alt=""></button>
+  </div>
+  <div class="cover-copy"><p class="cover-place">十九世纪中叶　/　加州</p>
+    <canvas class="fold-sand" aria-hidden="true"></canvas>
+    <h1><img src="封面/砂烬-疏排.webp" alt="砂烬" width="1711" height="613"></h1>
+    <p class="english" lang="en"><img src="封面/sand-and-ash-spaced.webp" alt="Sand and Ash" width="1500" height="267"></p>
+    <div class="cover-menu">
+    <div class="epigraph" aria-live="polite"><p>有人带着<em>金子</em>走了，<br>更多的人留在了<b>砂</b>里。</p><p class="card-line" hidden></p></div>
+  <div class="cover-actions">
+    <button id="start" class="cover-primary">开始游戏</button>
+    <button id="resume" class="cover-primary" hidden>继续游戏</button>
+    <div class="cover-links">
+    <button id="restart" aria-haspopup="dialog" hidden>重新开始</button>
+    <button type="button" data-music>关闭配乐</button>
+    <button id="openProfiles" aria-haspopup="dialog">人物介绍</button>
+    </div>
+  </div></div></div>
+</main>
+<dialog id="restartDialog" aria-labelledby="restartTitle" aria-describedby="restartNote">
+  <h2 id="restartTitle">从序章重新开始？</h2><p id="restartNote">重新开始会覆盖当前进度。</p>
+  <form method="dialog"><button value="cancel" autofocus>保留进度</button><button class="primary" value="restart">重新开始</button></form>
+</dialog>
+<dialog id="profiles" aria-labelledby="profilesTitle">
+  <header><h2 id="profilesTitle">人物介绍</h2><button id="closeProfiles">返回标题页</button></header>
+  <div id="bios"></div>
+</dialog>
+<main id="game" hidden>
+  <header><div class="identity"><h2 id="chapter"></h2><span class="counter" id="counter"></span></div><div class="controls"><button id="home">标题页</button><button type="button" data-music>关闭配乐</button><button id="menu" aria-haspopup="dialog">目录</button><button id="back">上一段</button><button id="next">下一段　›</button></div></header>
+  <div class="stage" aria-hidden="true"><div id="scenery"></div><div id="receivedLetter" hidden></div><div id="portraits" hidden><img id="leadPortrait" alt=""><img id="partnerPortrait" alt="" hidden></div></div>
+  <nav id="choices" aria-label="终局抉择" hidden>
+    <button>卖掉工具，搭车返乡</button>
+    <button>留在河滩，另谋生计</button>
+  </nav>
+  <section id="ending" aria-label="终幕" hidden>
+    <button id="lastWords"></button>
+    <div id="endActions" hidden><p id="endBranch"></p><nav aria-label="终幕操作"><button id="endHome">返回标题页</button><button type="button" data-music>关闭配乐</button><button id="endBack">回看最后一段</button><button id="reselect">重选结局</button></nav></div>
+  </section>
+  <section id="intro" aria-labelledby="introTitle" aria-describedby="introSummary" tabindex="-1" hidden>
+    <div id="introCopy"><h2 id="introTitle"></h2><p id="introSummary"></p></div>
+  </section>
+  <section id="reading" aria-label="剧情对话">
+    <div id="storyAction" hidden><p id="actionPrompt"></p><div id="actionButtons"></div></div>
+    <p id="actionEcho" role="status" hidden></p>
+    <article>
+      <div id="passage">
+        <div id="subtitle" aria-live="polite" aria-atomic="true"><p id="who"></p><p id="line"></p></div>
+      </div>
+    </article>
+  </section>
+</main>
+<dialog id="directory" aria-labelledby="directoryTitle">
+  <header><h2 id="directoryTitle">章节目录</h2><button id="closeMenu">关闭</button></header>
+  <nav id="chapterList" aria-label="选择章节"></nav>
+  <details><summary>配乐署名</summary>
+    <p>Kevin MacLeod · <a href="https://incompetech.com/music/royalty-free/music.html">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <p>启程　Cattails<br>河湾　Fireflies and Stardust<br>第三章至终幕　Parting of the Ways - Part 1</p>
+    <p>游戏版调整了音量，并转为 Ogg 格式。</p>
+  </details>
+</dialog>
+<script src="story.js?v=1206-r97"></script>
+<dialog id="activity" aria-labelledby="activityTitle">
+  <div class="activity-head"><h2 id="activityTitle"></h2><div><button type="button" data-music>关闭配乐</button><button id="leaveActivity">跳过</button></div></div>
+  <p id="activityHint"></p>
+  <div id="activityTools"></div>
+  <p id="activityFeedback" aria-live="polite"></p>
+  <button class="primary" id="activityFinish" hidden>继续剧情　›</button>
+</dialog>
+<script src="道具/frames.js?v=1206-r87"></script>
+<script src="props.js?v=1206-r8"></script>
+<script src="hands-on.js?v=1206-r87"></script>
+<script src="river-games.js?v=1206-r85"></script>
+<script src="arcade.js?v=1206-r97"></script>
+<script src="activities.js?v=1206-r92"></script>
+<script src="cover.js?v=1206-r79"></script>
+<script src="music.js?v=1206-r92"></script>
+<script src="reader.js?v=1206-r96"></script>
+</html>
+
+
+
+
