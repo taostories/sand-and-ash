@@ -132,6 +132,8 @@ const sceneCues = [
   [[0,17],[14,18],[15,22,true]]
 ];
 let requestedScene;
+const nextScenery = new Image();
+nextScenery.fetchPriority = "low";
 function setScenery(scene) {
   if (scene === requestedScene) return;
   requestedScene = scene;
@@ -145,9 +147,13 @@ function setScenery(scene) {
     if (previous && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       image.animate([{opacity:0},{opacity:1}], {duration:260}).finished.then(() => previous.remove());
     } else previous?.remove();
+    if (!navigator.connection?.saveData && location.protocol !== "file:") {
+      const next = sceneCues[chapter].find(([start]) => start > line);
+      if (next && next[1] !== 1) nextScenery.src = "背景/" + sceneFiles[next[1] - 1] + ".webp";
+    }
   };
   image.onerror = () => { if (requestedScene === scene) requestedScene = undefined; };
-  image.src = "背景/" + sceneFiles[scene - 1] + ".webp";
+  image.src = scene === 1 ? "背景/01-西行山道.webp" : "背景/" + sceneFiles[scene - 1] + ".webp";
 }
 let chapter = 0;
 let line = 0;

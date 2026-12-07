@@ -32,7 +32,9 @@ const score = (() => {
   }
   function sync(duration = 900) {
     if (enabled && !document.hidden && !tracks.has(cue)) {
-      const audio = new Audio("音乐/" + cue + ".ogg?v=1206-r90");
+      const audio = new Audio();
+      audio.preload = "none";
+      audio.src = "音乐/" + cue + ".ogg?v=1206-r90";
       audio.loop = true;
       audio.volume = 0;
       tracks.set(cue, {audio});
