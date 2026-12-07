@@ -82,8 +82,8 @@
     mask-size:240% 100%; mask-repeat:no-repeat;
     animation:english-ink-reveal 1.1s .95s ease-in-out both;
   }
-  #cover h1 { --ink-mask:url("封面/砂烬-疏排.webp"); --glint-delay:1.55s; }
-  #cover .english { --ink-mask:url("封面/sand-and-ash-spaced.webp"); --glint-delay:3.05s; }
+  #cover h1 { --ink-mask:url("封面/砂烬-疏排-web.webp"); --glint-delay:1.55s; }
+  #cover .english { --ink-mask:url("封面/sand-and-ash-spaced-web.webp"); --glint-delay:3.05s; }
   #cover :is(h1,.english)::after {
     content:""; position:absolute; inset:0; pointer-events:none;
     mask:var(--ink-mask) center/100% 100% no-repeat;

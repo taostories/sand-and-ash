@@ -150,7 +150,7 @@ body:has(#activity[data-task="bank"][open]) #scenery img { object-fit:contain; }
   width:min(78vw,58dvh,520px); height:min(68dvh,96vw,600px);
   border:0; outline:none; border-inline:clamp(10px,1.4vw,22px) ridge #835c3d;
   box-shadow:0 8px 32px #25190d60; overflow:visible;
-  background-image:linear-gradient(#241d1840,transparent 40%),url("背景/04-山脚补给站-赊账柜台.png");
+  background-image:linear-gradient(#241d1840,transparent 40%),url("背景/04-山脚补给站-赊账柜台.webp");
   touch-action:none; cursor:grab;
 }
 .opening-frame.door::before { content:"补 给 站"; position:absolute; left:-7%; right:-7%; top:-2%; text-align:center; padding:.4em; font:600 clamp(16px,2vw,30px) var(--serif); color:#edcf9d; background:#443022; border-block:3px ridge #836447; letter-spacing:.3em; }
@@ -177,7 +177,7 @@ body:has(#activity[data-task="bank"][open]) #scenery img { object-fit:contain; }
   @keyframes slide-cursor { 0%,12% {left:0;opacity:.85;} 77%,90% {left:88%;opacity:1;} 100% {left:88%;opacity:0;} }
 }
 .gate-brace::before,.gate-rail::before { content:""; position:absolute; inset:20% 6% 20%; background:radial-gradient(circle at 4% 50%,#302821 0 2px,transparent 3px),radial-gradient(circle at 96% 50%,#302821 0 2px,transparent 3px); }
-.opening-frame.window { background-image:url("背景/25-木屋窗外的回水湾-晨雾水面.png"); }
+.opening-frame.window { background-image:url("背景/25-木屋窗外的回水湾-晨雾水面.webp"); }
 #activityTools .opening-leaf {
   width:100%; height:100%; transform-origin:right; touch-action:none; user-select:none; border-radius:0;
   background:repeating-linear-gradient(90deg,#513e2f 0%,#584434 21%,#564331 24%,#30271f 25%);
@@ -235,7 +235,7 @@ body:has(#activity[data-task="bank"][open]) #scenery img { object-fit:contain; }
 #activityTools .cargo-piece:hover, #activityTools .trail-map button:hover { background:#19272566; }
 .cargo-piece .prop-art { width:clamp(42px,6vw,86px); height:clamp(35px,7dvh,65px); }
 .cargo-piece:disabled { opacity:.4; }
-.trail-map { background:linear-gradient(#16252380,#142124a0),url("背景/09-营地空地-雨后泥场.png") center/cover; border-radius:4px; }
+.trail-map { background:linear-gradient(#16252380,#142124a0),url("背景/09-营地空地-雨后泥场.webp") center/cover; border-radius:4px; }
 .trail-map button { display:grid; justify-items:center; align-content:center; gap:2px; }
 .trail-map .prop-art { width:90%; height:clamp(30px,7dvh,72px); }
 #activityTools .opening-frame .opening-leaf .prop-art, .gate-other .prop-art { width:100%; height:100%; object-fit:fill; }
@@ -252,17 +252,17 @@ body:has(#activity[data-task="bank"][open]) #scenery img { object-fit:contain; }
 .crate-cell .prop-art { width:76%; height:76%; margin:auto; }
 .trail-clues .prop-art { width:clamp(28px,4vw,46px); height:34px; margin:auto; }
 #activity .arcade-stage { background:linear-gradient(#101d25a8,#14252b77),var(--arena) center/cover; }
-#activity[data-task="warehouse"] { --arena:url("背景/05-河滩营地-入营全景.png"); }
+#activity[data-task="warehouse"] { --arena:url("背景/05-河滩营地-入营全景.webp"); }
 #activity[data-task="warehouse"][open] { backdrop-filter:none; }
 #activity:is([data-task="warehouse"],[data-task="crossing"]) .arcade-stage { aspect-ratio:900/430; }
-#activity[data-task="winch"] { --arena:url("背景/06-浅水砂岸-傍晚.png"); }
-#activity[data-task="crossing"][open] { background:#172126; backdrop-filter:none; --arena:url("背景/10-回水湾-木溜槽.png"); }
+#activity[data-task="winch"] { --arena:url("背景/06-浅水砂岸-傍晚.webp"); }
+#activity[data-task="crossing"][open] { background:#172126; backdrop-filter:none; --arena:url("背景/10-回水湾-木溜槽.webp"); }
 
 #activity[data-task="freight"] { background:linear-gradient(110deg,#151a1ce0,#191a16b8 56%,#111819db); }
 .crate-work { width:min(100%,150dvh,1850px); grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:clamp(20px,4vw,72px); }
 .crate-board {
   box-sizing:border-box; justify-self:center; width:min(100%, calc(65dvh * var(--columns) / var(--rows)));
-  border:clamp(12px,2.5dvh,25px) solid #996e3f; border-image:url("道具/箱沿.png") 52 stretch;
+  border:clamp(12px,2.5dvh,25px) solid #996e3f; border-image:url("道具/箱沿.webp") 52 stretch;
   gap:2px; padding:2px; background:#90785e; box-shadow:0 14px 30px #0e100d75;
 }
 #activityTools .crate-cell { box-sizing:border-box; width:100%; min-width:0; aspect-ratio:1; border:0; border-radius:0; background:linear-gradient(115deg,#493a2e,#392e26); }

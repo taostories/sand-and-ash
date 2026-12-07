@@ -8,7 +8,7 @@ function loadProp(name) {
     const [sheet, x, y, w, h] = propFrames[name];
     if (!atlasCache.has(sheet)) {
       const image = new Image();
-      image.src = "道具/" + sheet + ".png";
+      image.src = "道具/" + sheet + ".webp";
       atlasCache.set(sheet, image.decode().then(() => image));
     }
     const crop = document.createElement("canvas");

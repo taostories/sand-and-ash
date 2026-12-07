@@ -29,11 +29,11 @@ const portraitAppearances = [
   {name:"补给站老板", chapter:4, first:33, last:34}
 ];
 const portraitFiles = {
-  "莫罗斯":"莫罗斯-启程立绘.png",
-  "法夫纳":"法夫纳-启程立绘-握带手臂修订.png",
-  "玛莎":"玛莎-河滩立绘.png",
-  "老乔":"老乔-橄榄绿工装.png",
-  "补给站老板":"补给站老板-柜台立绘.png"
+  "莫罗斯":"莫罗斯-启程立绘.webp",
+  "法夫纳":"法夫纳-启程立绘-握带手臂修订.webp",
+  "玛莎":"玛莎-河滩立绘.webp",
+  "老乔":"老乔-橄榄绿工装.webp",
+  "补给站老板":"补给站老板-柜台立绘.webp"
 };
 // Conversation stretches. Exclude cutaways and the illustrated memories.
 const morosDialogues = [
@@ -147,7 +147,7 @@ function setScenery(scene) {
     } else previous?.remove();
   };
   image.onerror = () => { if (requestedScene === scene) requestedScene = undefined; };
-  image.src = "背景/" + sceneFiles[scene - 1] + ".png";
+  image.src = "背景/" + sceneFiles[scene - 1] + ".webp";
 }
 let chapter = 0;
 let line = 0;

@@ -91,7 +91,7 @@
   .sandGlyph img { clip-path:polygon(0 0,50% 0,50% 50%,40% 100%,0 100%); }
   .ashGlyph img { clip-path:polygon(50% 0,100% 0,100% 100%,40% 100%,50% 50%); }
   #lastWords::after { content:""; position:absolute; left:50%; top:50%; width:var(--wordmark-width); aspect-ratio:1711/613; transform:translate(-50%,-50%); pointer-events:none; opacity:0;
-    mask:url("封面/砂烬-疏排.webp") center/contain no-repeat; background:linear-gradient(106deg,transparent 39%,#e9a845 48%,#fff0b2 51%,transparent 60%) 100% 0/240% 100% no-repeat; }
+    mask:url("封面/砂烬-疏排-web.webp") center/contain no-repeat; background:linear-gradient(106deg,transparent 39%,#e9a845 48%,#fff0b2 51%,transparent 60%) 100% 0/240% 100% no-repeat; }
   #ending.scattering #lastWords::after { animation:end-glint 680ms ease-out 1750ms both; }
   @keyframes end-glint { 0% { background-position:100% 0; opacity:0; } 18% { opacity:1; } 72% { opacity:.7; } 100% { background-position:0 0; opacity:0; } }
   #cover.returning { position:fixed; inset:0; z-index:2; }
@@ -130,22 +130,32 @@
   #bios img { float:left; width:76px; height:96px; object-fit:cover; object-position:top; margin:3px 14px 4px 0; }
   @media(max-width:600px) { main { width:92%; padding-top:12px; padding-bottom:max(16px,env(safe-area-inset-bottom)); } #game .identity { gap:8px; } #game .controls button { padding-inline:6px; } article { height:clamp(220px,38svh,286px); padding-top:clamp(92px,16svh,122px); padding-inline:3vw; } .choices { flex-direction:column; align-items:stretch; } }
 </style>
-<link rel="stylesheet" href="activities.css?v=1206-r87">
-<link rel="stylesheet" href="cover.css?v=1206-r85">
+<link rel="stylesheet" href="activities.css?v=1207-r98">
+<link rel="stylesheet" href="cover.css?v=1207-r98">
+<script defer src="story.js?v=1206-r97"></script>
+<script defer src="道具/frames.js?v=1206-r87"></script>
+<script defer src="props.js?v=1207-r98"></script>
+<script defer src="hands-on.js?v=1206-r87"></script>
+<script defer src="river-games.js?v=1206-r85"></script>
+<script defer src="arcade.js?v=1206-r97"></script>
+<script defer src="activities.js?v=1206-r92"></script>
+<script defer src="cover.js?v=1206-r79"></script>
+<script defer src="music.js?v=1206-r92"></script>
+<script defer src="reader.js?v=1207-r98"></script>
 <main id="cover">
   <div class="cover-river" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="cursor-sand" aria-hidden="true"><i></i><i></i><b></b></div>
   <div class="cover-art" role="group" aria-label="封面人物">
-    <button type="button" class="joe" aria-label="老乔" aria-pressed="false" data-line="爱惜点手。这地方，手烂了，就活不下去。"><img src="封面/群像/老乔.webp" alt=""></button>
-    <button type="button" class="fafner" aria-label="法夫纳" aria-pressed="false" data-line="走了！早到一天，早淘一天金子！"><img src="封面/群像/法夫纳.webp" alt=""></button>
-    <button type="button" class="moros" aria-label="莫罗斯" aria-pressed="false" data-line="能凑够莉娜的药钱就行。"><img src="封面/群像/莫罗斯.webp" alt=""></button>
-    <button type="button" class="martha" aria-label="玛莎" aria-pressed="false" data-line="第三天傍晚，他脚边轻轻落下半块麦饼。"><img src="封面/群像/玛莎.webp" alt=""></button>
-    <button type="button" class="merchant" aria-label="补给站老板" aria-pressed="false" data-line="月息三成，利滚利。签个字据，东西拿走。"><img src="封面/群像/老板.webp" alt=""></button>
+    <button type="button" class="joe" aria-label="老乔" aria-pressed="false" data-line="爱惜点手。这地方，手烂了，就活不下去。"><img src="封面/群像/老乔-web.webp" alt=""></button>
+    <button type="button" class="fafner" aria-label="法夫纳" aria-pressed="false" data-line="走了！早到一天，早淘一天金子！"><img src="封面/群像/法夫纳-web.webp" alt=""></button>
+    <button type="button" class="moros" aria-label="莫罗斯" aria-pressed="false" data-line="能凑够莉娜的药钱就行。"><img src="封面/群像/莫罗斯-web.webp" alt=""></button>
+    <button type="button" class="martha" aria-label="玛莎" aria-pressed="false" data-line="第三天傍晚，他脚边轻轻落下半块麦饼。"><img src="封面/群像/玛莎-web.webp" alt=""></button>
+    <button type="button" class="merchant" aria-label="补给站老板" aria-pressed="false" data-line="月息三成，利滚利。签个字据，东西拿走。"><img src="封面/群像/老板-web.webp" alt=""></button>
   </div>
   <div class="cover-copy"><p class="cover-place">十九世纪中叶　/　加州</p>
     <canvas class="fold-sand" aria-hidden="true"></canvas>
-    <h1><img src="封面/砂烬-疏排.webp" alt="砂烬" width="1711" height="613"></h1>
-    <p class="english" lang="en"><img src="封面/sand-and-ash-spaced.webp" alt="Sand and Ash" width="1500" height="267"></p>
+    <h1><img src="封面/砂烬-疏排-web.webp" alt="砂烬" width="1711" height="613"></h1>
+    <p class="english" lang="en"><img src="封面/sand-and-ash-spaced-web.webp" alt="Sand and Ash" width="1500" height="267"></p>
     <div class="cover-menu">
     <div class="epigraph" aria-live="polite"><p>有人带着<em>金子</em>走了，<br>更多的人留在了<b>砂</b>里。</p><p class="card-line" hidden></p></div>
   <div class="cover-actions">
@@ -199,7 +209,6 @@
     <p>游戏版调整了音量，并转为 Ogg 格式。</p>
   </details>
 </dialog>
-<script src="story.js?v=1206-r97"></script>
 <dialog id="activity" aria-labelledby="activityTitle">
   <div class="activity-head"><h2 id="activityTitle"></h2><div><button type="button" data-music>关闭配乐</button><button id="leaveActivity">跳过</button></div></div>
   <p id="activityHint"></p>
@@ -207,15 +216,6 @@
   <p id="activityFeedback" aria-live="polite"></p>
   <button class="primary" id="activityFinish" hidden>继续剧情　›</button>
 </dialog>
-<script src="道具/frames.js?v=1206-r87"></script>
-<script src="props.js?v=1206-r8"></script>
-<script src="hands-on.js?v=1206-r87"></script>
-<script src="river-games.js?v=1206-r85"></script>
-<script src="arcade.js?v=1206-r97"></script>
-<script src="activities.js?v=1206-r92"></script>
-<script src="cover.js?v=1206-r79"></script>
-<script src="music.js?v=1206-r92"></script>
-<script src="reader.js?v=1206-r96"></script>
 </html>
 
 
