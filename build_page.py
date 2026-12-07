@@ -21,14 +21,9 @@ def data_url(data):
 
 def cover_image(path):
     image = Image.open(ROOT / path)
-    if "群像/" in path:
-        image.thumbnail((384, 600), Image.Resampling.LANCZOS)
-    elif path.endswith("砂金河湾.webp"):
-        image.thumbnail((960, 640), Image.Resampling.LANCZOS)
-    else:
-        return data_url((ROOT / path).read_bytes())
+    image.thumbnail((190, 270) if "群像/" in path else (420, 240), Image.Resampling.LANCZOS)
     stream = io.BytesIO()
-    image.save(stream, "WEBP", quality=82, method=5)
+    image.save(stream, "WEBP", quality=70, method=6)
     return data_url(stream.getvalue())
 
 
@@ -53,7 +48,7 @@ def build():
         if f'src="{path}"' in html and f'url("{path}")' in html:
             variable = "--sand-ink" if "砂烬" in path else "--english-ink"
             html = html.replace(f'url("{path}")', f'var({variable})')
-            html = html.replace(f'src="{path}"', f'src="{url}"')
+            html = html.replace(f'src="{path}"', f'src="{url}" data-full="{path}"')
             selector = "#cover h1 img" if variable == "--sand-ink" else "#cover .english img"
             image_src = f'document.querySelector("{selector}").src'
             scripts.append(
@@ -61,9 +56,10 @@ def build():
                 f'"url(" + {image_src} + ")");'
             )
         else:
-            html = html.replace(path, url)
+            html = html.replace(f'src="{path}"', f'src="{url}" data-full="{path}"')
+            html = html.replace(f'url("{path}")', f'url("{url}")')
     opening = "背景/01-西行山道.webp"
-    js = "\n".join(scripts).replace('"'+opening+'"',json.dumps(data_url((ROOT/opening).read_bytes())))
+    js = "\n".join(scripts).replace('"'+opening+'"', json.dumps(cover_image(opening)))
     assert "</script" not in js.lower()
     html = html.replace("</html>", "<script>\n" + js + "\n</script>\n</html>")
     (ROOT / "index.html").write_text(html, encoding="utf-8")
@@ -76,6 +72,7 @@ def offline(archive):
     people = json.loads(re.search(r'const portraitFiles = (\{.*?\});', reader, re.S)[1])
     frames = json.loads(read("道具/frames.js").split("const propFrames = ")[1].strip().rstrip(";"))
     files = {"index.html"}
+    files.update(re.findall(r'data-full="([^"]+)"',read("index.html")))
     files.update("背景/" + name + ".webp" for name in scenes)
     files.update("人物/" + name for name in people.values())
     files.update("道具/" + frame[0] + ".webp" for frame in frames.values())

@@ -4,6 +4,19 @@ const coverTitle = titlePage.querySelector("h1");
 const titleInk = coverTitle.querySelector("img");
 const sandCanvas = titlePage.querySelector(".fold-sand");
 const stillCover = matchMedia("(prefers-reduced-motion: reduce)");
+function sharpenCover() {
+  if (titlePage.hidden || document.hidden) return;
+  for (const element of titlePage.querySelectorAll("img[data-full]")) {
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.src = element.dataset.full;
+    delete element.dataset.full;
+    image.decode().then(() => { element.src = image.src; }).catch(() => {});
+  }
+}
+setTimeout(sharpenCover, 1600);
+new MutationObserver(() => { if (!titlePage.hidden) sharpenCover(); })
+  .observe(titlePage,{attributes:true,attributeFilter:["hidden"]});
 let sandFrame;
 function gatherSand() {
   cancelAnimationFrame(sandFrame);

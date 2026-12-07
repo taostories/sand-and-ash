@@ -147,6 +147,16 @@ function setScenery(scene) {
     if (previous && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       image.animate([{opacity:0},{opacity:1}], {duration:260}).finished.then(() => previous.remove());
     } else previous?.remove();
+    if (scene === 1 && image.src.startsWith("data:")) {
+      const full = new Image();
+      full.src = "背景/" + sceneFiles[0] + ".webp";
+      full.decode().then(() => {
+        if (requestedScene === scene && image.isConnected) {
+          image.onload = null;
+          image.src = full.src;
+        }
+      }).catch(() => {});
+    }
     if (!navigator.connection?.saveData && location.protocol !== "file:") {
       const next = sceneCues[chapter].find(([start]) => start > line);
       if (next && next[1] !== 1) nextScenery.src = "背景/" + sceneFiles[next[1] - 1] + ".webp";
