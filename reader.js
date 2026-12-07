@@ -43,11 +43,10 @@ const morosDialogues = [
 const portraitImages = new Map();
 function decodedPortrait(name) {
   if (!portraitImages.has(name)) {
-    const image = new Image();
-    image.alt = "";
-    image.dataset.name = name;
-    image.src = "人物/" + portraitFiles[name];
-    portraitImages.set(name, image.decode().then(() => image).catch(error => {
+    portraitImages.set(name, loadArt("人物/" + portraitFiles[name]).then(image => {
+      image.dataset.name = name;
+      return image;
+    }).catch(error => {
       portraitImages.delete(name);
       throw error;
     }));
@@ -138,32 +137,21 @@ function setScenery(scene) {
   if (scene === requestedScene) return;
   requestedScene = scene;
   const layer = el("scenery");
-  const image = new Image();
-  image.alt = "";
-  image.onload = () => {
+  const path = scene === 1 ? "背景/01-西行山道.webp" : "背景/" + sceneFiles[scene - 1] + ".webp";
+  loadArt(path).then(image => {
     if (requestedScene !== scene) return;
     const previous = layer.lastElementChild;
     layer.replaceChildren(...(previous ? [previous] : []), image);
     if (previous && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       image.animate([{opacity:0},{opacity:1}], {duration:260}).finished.then(() => previous.remove());
     } else previous?.remove();
-    if (scene === 1 && image.src.startsWith("data:")) {
-      const full = new Image();
-      full.src = "背景/" + sceneFiles[0] + ".webp";
-      full.decode().then(() => {
-        if (requestedScene === scene && image.isConnected) {
-          image.onload = null;
-          image.src = full.src;
-        }
-      }).catch(() => {});
-    }
     if (!navigator.connection?.saveData && location.protocol !== "file:") {
       const next = sceneCues[chapter].find(([start]) => start > line);
       if (next && next[1] !== 1) nextScenery.src = "背景/" + sceneFiles[next[1] - 1] + ".webp";
     }
-  };
-  image.onerror = () => { if (requestedScene === scene) requestedScene = undefined; };
-  image.src = scene === 1 ? "背景/01-西行山道.webp" : "背景/" + sceneFiles[scene - 1] + ".webp";
+  }).catch(() => {
+    if (requestedScene === scene) requestedScene = undefined;
+  });
 }
 let chapter = 0;
 let line = 0;

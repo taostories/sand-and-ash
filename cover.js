@@ -4,19 +4,21 @@ const coverTitle = titlePage.querySelector("h1");
 const titleInk = coverTitle.querySelector("img");
 const sandCanvas = titlePage.querySelector(".fold-sand");
 const stillCover = matchMedia("(prefers-reduced-motion: reduce)");
-function sharpenCover() {
-  if (titlePage.hidden || document.hidden) return;
-  for (const element of titlePage.querySelectorAll("img[data-full]")) {
-    const image = new Image();
-    image.fetchPriority = "low";
-    image.src = element.dataset.full;
-    delete element.dataset.full;
-    image.decode().then(() => { element.src = image.src; }).catch(() => {});
+for (const portrait of titlePage.querySelectorAll(".cover-art img")) {
+  function recover() {
+    if (portrait.naturalWidth || titlePage.hidden || portrait.dataset.recovering) return;
+    portrait.dataset.recovering = "true";
+    const path = devicePixelRatio > 1 ? portrait.getAttribute("srcset").split(" ")[0] : portrait.getAttribute("src");
+    loadArt(path).then(image => {
+      if (!portrait.naturalWidth) {
+        portrait.removeAttribute("srcset");
+        portrait.src = image.src;
+      }
+    }).catch(() => {}).finally(() => { delete portrait.dataset.recovering; });
   }
+  portrait.addEventListener("error", recover);
+  setTimeout(recover, 5000);
 }
-setTimeout(sharpenCover, 1600);
-new MutationObserver(() => { if (!titlePage.hidden) sharpenCover(); })
-  .observe(titlePage,{attributes:true,attributeFilter:["hidden"]});
 let sandFrame;
 function gatherSand() {
   cancelAnimationFrame(sandFrame);

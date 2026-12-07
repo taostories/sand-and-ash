@@ -4,27 +4,16 @@ Usage: py build_page.py [--offline archive.zip]
 """
 import argparse
 import base64
-import io
 import json
 import re
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
-
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 
 
 def data_url(data):
     return "data:image/webp;base64," + base64.b64encode(data).decode("ascii")
-
-
-def cover_image(path):
-    image = Image.open(ROOT / path)
-    image.thumbnail((190, 270) if "群像/" in path else (420, 240), Image.Resampling.LANCZOS)
-    stream = io.BytesIO()
-    image.save(stream, "WEBP", quality=70, method=6)
-    return data_url(stream.getvalue())
 
 
 def read(path):
@@ -38,28 +27,20 @@ def build():
     script_tag = r'<script defer src="([^"?]+)(?:\?[^"]*)?"></script>'
     scripts = [read(path) for path in re.findall(script_tag, html)]
     html = re.sub(script_tag + "\n", "", html)
-    urls = {}
-    for path in sorted(set(re.findall(r'(?:src="|url\(")(封面/[^"?]+\.webp)', html))):
-        if "终幕" in path:
-            continue
-        urls[path] = cover_image(path)
-    # Share each title bitmap between its visible image and the CSS ink masks.
-    for path, url in urls.items():
-        if f'src="{path}"' in html and f'url("{path}")' in html:
-            variable = "--sand-ink" if "砂烬" in path else "--english-ink"
-            html = html.replace(f'url("{path}")', f'var({variable})')
-            html = html.replace(f'src="{path}"', f'src="{url}" data-full="{path}"')
-            selector = "#cover h1 img" if variable == "--sand-ink" else "#cover .english img"
-            image_src = f'document.querySelector("{selector}").src'
-            scripts.append(
-                f'document.documentElement.style.setProperty("{variable}", '
-                f'"url(" + {image_src} + ")");'
-            )
-        else:
-            html = html.replace(f'src="{path}"', f'src="{url}" data-full="{path}"')
-            html = html.replace(f'url("{path}")', f'url("{url}")')
+    for path in ("封面/砂金河湾.webp", "封面/四折药方.webp"):
+        html = html.replace(f'url("{path}")', f'url("{data_url((ROOT / path).read_bytes())}")')
+    # Embed the two sharp title images once so the menu can paint immediately.
+    for path, selector, variable in (
+        ("封面/砂烬-疏排-web.webp", "#cover h1 img", "--sand-ink"),
+        ("封面/sand-and-ash-spaced-web.webp", "#cover .english img", "--english-ink"),
+    ):
+        url = data_url((ROOT / path).read_bytes())
+        html = html.replace(f'src="{path}"', f'src="{url}"')
+        html = html.replace(f'url("{path}")', f'var({variable})')
+        scripts.append(f'document.documentElement.style.setProperty("{variable}", '
+                       f'"url(" + document.querySelector("{selector}").src + ")");')
     opening = "背景/01-西行山道.webp"
-    js = "\n".join(scripts).replace('"'+opening+'"', json.dumps(cover_image(opening)))
+    js = "\n".join(scripts).replace('"'+opening+'"', json.dumps(data_url((ROOT / opening).read_bytes())))
     assert "</script" not in js.lower()
     html = html.replace("</html>", "<script>\n" + js + "\n</script>\n</html>")
     (ROOT / "index.html").write_text(html, encoding="utf-8")
@@ -72,7 +53,8 @@ def offline(archive):
     people = json.loads(re.search(r'const portraitFiles = (\{.*?\});', reader, re.S)[1])
     frames = json.loads(read("道具/frames.js").split("const propFrames = ")[1].strip().rstrip(";"))
     files = {"index.html"}
-    files.update(re.findall(r'data-full="([^"]+)"',read("index.html")))
+    files.update(re.findall(r'(?:src="|url\(")(封面/[^"?]+\.webp)', read("index.html")))
+    files.update(re.findall(r'srcset="(封面/[^"]+?\.webp) 2x"', read("index.html")))
     files.update("背景/" + name + ".webp" for name in scenes)
     files.update("人物/" + name for name in people.values())
     files.update("道具/" + frame[0] + ".webp" for frame in frames.values())
