@@ -4,7 +4,7 @@ async function loadArt(path) {
   function decode(url) {
     const image = new Image();
     image.alt = "";
-    if (url.startsWith("https://raw.githubusercontent.com/")) image.crossOrigin = "anonymous";
+    if (url.startsWith("https://cdn.jsdelivr.net/")) image.crossOrigin = "anonymous";
     image.src = url;
     return image.decode().then(() => image);
   }
@@ -19,7 +19,7 @@ async function loadArt(path) {
       started = true;
       clearTimeout(timer);
       const url = location.hostname === "taostories.github.io"
-        ? "https://raw.githubusercontent.com/taostories/sand-and-ash/main/" + path
+        ? "https://cdn.jsdelivr.net/gh/taostories/sand-and-ash@3f812cc/" + path
         : path + "?retry=1";
       decode(url).then(resolve, reject);
     }
