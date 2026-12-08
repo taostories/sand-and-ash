@@ -196,10 +196,18 @@ function setReadingMusic(c) {
   let music = "启程";
   if (c === 2) music = "河湾";
   if (c >= 3) music = "纸上";
-  score.set(music);
+  score.set(music, c === 4 && line === 10 ? 0 : .46);
 }
 
+const tentImpact = new Audio("音效/帐内闷响.wav");
+tentImpact.volume = .68;
 function show(c, i) {
+  const strike = c === 4 && i === 10;
+  el("game").classList.toggle("stone-raised", c === 4 && i === 9);
+  el("game").classList.toggle("stone-strike", strike);
+  tentImpact.pause();
+  tentImpact.currentTime = 0;
+  if (strike && score.enabled) tentImpact.play().catch(() => {});
   if (titleAnimation) {
     titleAnimation.onfinish = null;
     titleAnimation.cancel();
@@ -526,9 +534,10 @@ if (returnedTask) {
   if (chapter > finalChapter) enterGame(chapter, line);
   else enterGame(finalChapter, forkLine);
 } else if (previewScene) {
-  const c = sceneCues.findIndex(cues => cues.some(([, scene]) => scene === previewScene));
+  const requestedLine = Number(landingURL.searchParams.get("line")) - 1;
+  let c = sceneCues.findIndex(cues => cues.findLast(([start]) => start <= requestedLine)?.[1] === previewScene);
+  if (c < 0) c = sceneCues.findIndex(cues => cues.some(([, scene]) => scene === previewScene));
   if (c >= 0) {
-    const requestedLine = Number(landingURL.searchParams.get("line")) - 1;
     const cue = sceneCues[c].findLast(([start]) => start <= requestedLine);
     const entry = sceneCues[c].find(([, scene]) => scene === previewScene)[0];
     enterGame(c, chapters[c].lines[requestedLine] && cue?.[1] === previewScene ? requestedLine : entry);

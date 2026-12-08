@@ -34,7 +34,7 @@ const score = (() => {
     if (enabled && !document.hidden && !tracks.has(cue)) {
       const audio = new Audio();
       audio.preload = "none";
-      audio.src = "音乐/" + cue + ".ogg?v=1206-r90";
+      audio.src = "音乐/" + cue + ".ogg?v=1208-tent";
       audio.loop = true;
       audio.volume = 0;
       tracks.set(cue, {audio});
@@ -71,9 +71,9 @@ const score = (() => {
   });
   labels();
   document.addEventListener("DOMContentLoaded", () => sync(), {once:true});
-  return {set(name, volume = .46) {
+  return {get enabled() { return enabled; }, set(name, volume = .46) {
     if (name === cue && volume === level) return;
-    const duration = name === cue ? 900 : 3200;
+    const duration = volume === 0 ? 120 : name === cue ? 900 : 3200;
     cue = name;
     level = volume;
     sync(duration);

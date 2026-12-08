@@ -30,6 +30,18 @@
   #game > header h2 { font:500 16px/1.4 var(--serif); }
   #game .controls { margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px; }
   .stage { flex:1; }
+  .tent-fx { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; display:none; }
+  #game:is(.stone-raised,.stone-strike) .tent-fx { display:block; }
+  .tent-fx::before { content:""; position:absolute; inset:0; background:url("道具/帐壁举石影.webp") right 4% center / min(80vw,100vh) auto no-repeat; transform-origin:85% 78%; }
+  .stone-raised .tent-fx::before { animation:raise-stone .52s ease-out both; }
+  .stone-strike .tent-fx::before { animation:fall-stone .23s ease-in both; }
+  .stone-strike .tent-fx::after { content:""; position:absolute; inset:0; background:#080709; animation:lose-sight 1.3s ease-in both; }
+  .stone-strike #scenery { animation:lose-balance 1.1s .13s ease-out both; }
+  @keyframes raise-stone { from { opacity:0; transform:rotate(-27deg) translateY(12%); } to { opacity:.92; transform:none; } }
+  @keyframes fall-stone { 0% { opacity:.92; } 68% { opacity:.92; transform:rotate(-21deg) translateY(13%); } to { opacity:0; transform:rotate(-32deg) translateY(22%); } }
+  @keyframes lose-balance { 0% { transform:none; } 12% { transform:scale(1.07) translateY(2%) rotate(-2deg); } 100% { transform:scale(1.15) rotate(-3deg); filter:blur(6px); } }
+  @keyframes lose-sight { 0%,12% { opacity:0; } 24% { opacity:.58; } 43% { opacity:.38; } 100% { opacity:1; } }
+  @media (prefers-reduced-motion:reduce) { .stone-strike #scenery,.stone-raised .tent-fx::before { animation:none; } .stone-strike .tent-fx::before { visibility:hidden; } .stone-strike .tent-fx::after { animation:none; opacity:1; } }
   #portraits { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
   #portraits img { position:absolute; bottom:0; left:50%; height:min(85svh,119vw); translate:-50% 0; transform:scale(var(--scale,1)); scale:var(--facing,1) 1; transform-origin:center bottom; filter:brightness(var(--light,1)); }
   #portraits.paired img { height:min(85svh,70vw); }
@@ -633,7 +645,7 @@ body:has(#activity[data-task="bank"][open]) #scenery img { object-fit:contain; }
 </dialog>
 <main id="game" hidden>
   <header><div class="identity"><h2 id="chapter"></h2><span class="counter" id="counter"></span></div><div class="controls"><button id="home">标题页</button><button type="button" data-music>关闭配乐</button><button id="menu" aria-haspopup="dialog">目录</button><button id="back">上一段</button><button id="next">下一段　›</button></div></header>
-  <div class="stage" aria-hidden="true"><div id="scenery"></div><div id="receivedLetter" hidden></div><div id="portraits" hidden><img id="leadPortrait" alt=""><img id="partnerPortrait" alt="" hidden></div></div>
+  <div class="stage" aria-hidden="true"><div id="scenery"></div><div id="receivedLetter" hidden></div><div id="portraits" hidden><img id="leadPortrait" alt=""><img id="partnerPortrait" alt="" hidden></div><div class="tent-fx"></div></div>
   <nav id="choices" aria-label="终局抉择" hidden>
     <button>卖掉工具，搭车返乡</button>
     <button>留在河滩，另谋生计</button>
@@ -860,8 +872,8 @@ const chapters = [
       ["旁白", "莫罗斯下意识按住胸口。"],
       ["莫罗斯", "“不行！这是莉娜治病的钱！”"],
       ["法夫纳", "“那我管不着！”"],
-      ["旁白", "他扑上来，一把抢走了莫罗斯怀里的金块，手里的石头狠狠砸在莫罗斯肩膀上。"],
-      ["旁白", "剧痛一下子炸开，莫罗斯跌在地上，半边身子都麻了。他看着法夫纳转身冲出帐篷，跟河滩边几个等着的混混汇合，一头扎进了黑夜里。"],
+      ["旁白", "莫罗斯转身护住金块。身后的帐布上，一只攥着石头的手举了起来。"],
+      ["旁白", "咚。石头砸下来。金块从莫罗斯手里滚落，被法夫纳一把抄走。帐灯在眼前歪了过去。"],
       ["旁白", "莫罗斯醒过来的时候，躺在老乔的木屋里。"],
       ["旁白", "屋里飘着草药味，老乔坐在床边，咳得胸口一起一伏的。"],
       ["莫罗斯", "“……是你救了我？”"],
@@ -2422,7 +2434,7 @@ const score = (() => {
     if (enabled && !document.hidden && !tracks.has(cue)) {
       const audio = new Audio();
       audio.preload = "none";
-      audio.src = "音乐/" + cue + ".ogg?v=1206-r90";
+      audio.src = "音乐/" + cue + ".ogg?v=1208-tent";
       audio.loop = true;
       audio.volume = 0;
       tracks.set(cue, {audio});
@@ -2459,9 +2471,9 @@ const score = (() => {
   });
   labels();
   document.addEventListener("DOMContentLoaded", () => sync(), {once:true});
-  return {set(name, volume = .46) {
+  return {get enabled() { return enabled; }, set(name, volume = .46) {
     if (name === cue && volume === level) return;
-    const duration = name === cue ? 900 : 3200;
+    const duration = volume === 0 ? 120 : name === cue ? 900 : 3200;
     cue = name;
     level = volume;
     sync(duration);
@@ -2666,10 +2678,18 @@ function setReadingMusic(c) {
   let music = "启程";
   if (c === 2) music = "河湾";
   if (c >= 3) music = "纸上";
-  score.set(music);
+  score.set(music, c === 4 && line === 10 ? 0 : .46);
 }
 
+const tentImpact = new Audio("音效/帐内闷响.wav");
+tentImpact.volume = .68;
 function show(c, i) {
+  const strike = c === 4 && i === 10;
+  el("game").classList.toggle("stone-raised", c === 4 && i === 9);
+  el("game").classList.toggle("stone-strike", strike);
+  tentImpact.pause();
+  tentImpact.currentTime = 0;
+  if (strike && score.enabled) tentImpact.play().catch(() => {});
   if (titleAnimation) {
     titleAnimation.onfinish = null;
     titleAnimation.cancel();
@@ -2996,9 +3016,10 @@ if (returnedTask) {
   if (chapter > finalChapter) enterGame(chapter, line);
   else enterGame(finalChapter, forkLine);
 } else if (previewScene) {
-  const c = sceneCues.findIndex(cues => cues.some(([, scene]) => scene === previewScene));
+  const requestedLine = Number(landingURL.searchParams.get("line")) - 1;
+  let c = sceneCues.findIndex(cues => cues.findLast(([start]) => start <= requestedLine)?.[1] === previewScene);
+  if (c < 0) c = sceneCues.findIndex(cues => cues.some(([, scene]) => scene === previewScene));
   if (c >= 0) {
-    const requestedLine = Number(landingURL.searchParams.get("line")) - 1;
     const cue = sceneCues[c].findLast(([start]) => start <= requestedLine);
     const entry = sceneCues[c].find(([, scene]) => scene === previewScene)[0];
     enterGame(c, chapters[c].lines[requestedLine] && cue?.[1] === previewScene ? requestedLine : entry);

@@ -52,7 +52,7 @@ def offline(archive):
     scenes = json.loads(re.search(r'const sceneFiles = (\[.*?\]);', reader, re.S)[1])
     people = json.loads(re.search(r'const portraitFiles = (\{.*?\});', reader, re.S)[1])
     frames = json.loads(read("道具/frames.js").split("const propFrames = ")[1].strip().rstrip(";"))
-    files = {"index.html"}
+    files = {"index.html", "音效/帐内闷响.wav"}
     files.update(re.findall(r'(?:src="|url\(")(封面/[^"?]+\.webp)', read("index.html")))
     files.update(re.findall(r'srcset="(封面/[^"]+?\.webp) 2x"', read("index.html")))
     files.update("背景/" + name + ".webp" for name in scenes)
