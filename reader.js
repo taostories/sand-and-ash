@@ -220,9 +220,10 @@ function show(c, i) {
   letter.hidden = c !== 4 || i !== 36;
   if (!letter.hidden && !letter.firstChild) letter.append(propImage("newsLetter"));
   const [, scene, illustrated] = sceneCues[c].findLast(([start]) => start <= Math.max(0, i));
-  setScenery(scene);
+  const tentCloseup = c === 4 && (i === 9 || i === 10);
+  setScenery(tentCloseup ? 23 : scene);
   setReadingMusic(c);
-  showPortraits(c, i, illustrated);
+  showPortraits(c, i, illustrated || tentCloseup);
   const opening = i === -1;
   const endingScreen = c > finalChapter && i === section.lines.length;
   const fork = c === finalChapter && i === forkLine;

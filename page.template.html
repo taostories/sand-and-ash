@@ -31,17 +31,13 @@
   #game .controls { margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px; }
   .stage { flex:1; }
   .tent-fx { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; display:none; }
-  #game:is(.stone-raised,.stone-strike) .tent-fx { display:block; }
-  .tent-fx::before { content:""; position:absolute; inset:0; background:url("道具/帐壁举石影.webp") right 4% center / min(80vw,100vh) auto no-repeat; transform-origin:85% 78%; }
-  .stone-raised .tent-fx::before { animation:raise-stone .52s ease-out both; }
-  .stone-strike .tent-fx::before { animation:fall-stone .23s ease-in both; }
+  .stone-raised #scenery img { transform:scale(1.16); transform-origin:41% 44%; }
+  .stone-strike .tent-fx { display:block; }
   .stone-strike .tent-fx::after { content:""; position:absolute; inset:0; background:#080709; animation:lose-sight 1.3s ease-in both; }
-  .stone-strike #scenery { animation:lose-balance 1.1s .13s ease-out both; }
-  @keyframes raise-stone { from { opacity:0; transform:rotate(-27deg) translateY(12%); } to { opacity:.92; transform:none; } }
-  @keyframes fall-stone { 0% { opacity:.92; } 68% { opacity:.92; transform:rotate(-21deg) translateY(13%); } to { opacity:0; transform:rotate(-32deg) translateY(22%); } }
-  @keyframes lose-balance { 0% { transform:none; } 12% { transform:scale(1.07) translateY(2%) rotate(-2deg); } 100% { transform:scale(1.15) rotate(-3deg); filter:blur(6px); } }
+  .stone-strike #scenery img { transform-origin:41% 44%; animation:lose-balance 1.1s .13s ease-out both; }
+  @keyframes lose-balance { 0% { transform:scale(1.16); } 12% { transform:scale(1.19) translateY(1%) rotate(-1.5deg); } 100% { transform:scale(1.22) rotate(-2deg); filter:blur(5px); } }
   @keyframes lose-sight { 0%,12% { opacity:0; } 24% { opacity:.58; } 43% { opacity:.38; } 100% { opacity:1; } }
-  @media (prefers-reduced-motion:reduce) { .stone-strike #scenery,.stone-raised .tent-fx::before { animation:none; } .stone-strike .tent-fx::before { visibility:hidden; } .stone-strike .tent-fx::after { animation:none; opacity:1; } }
+  @media (prefers-reduced-motion:reduce) { .stone-strike #scenery img { animation:none; } .stone-strike .tent-fx::after { animation:none; opacity:1; } }
   #portraits { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
   #portraits img { position:absolute; bottom:0; left:50%; height:min(85svh,119vw); translate:-50% 0; transform:scale(var(--scale,1)); scale:var(--facing,1) 1; transform-origin:center bottom; filter:brightness(var(--light,1)); }
   #portraits.paired img { height:min(85svh,70vw); }
