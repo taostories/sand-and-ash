@@ -31,11 +31,10 @@
   #game .controls { margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px; }
   .stage { flex:1; }
   .tent-fx { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; display:none; }
-  .stone-raised #scenery img { transform:scale(1.16); transform-origin:41% 44%; }
   .stone-strike .tent-fx { display:block; }
   .stone-strike .tent-fx::after { content:""; position:absolute; inset:0; background:#080709; animation:lose-sight 1.3s ease-in both; }
-  .stone-strike #scenery img { transform-origin:41% 44%; animation:lose-balance 1.1s .13s ease-out both; }
-  @keyframes lose-balance { 0% { transform:scale(1.16); } 12% { transform:scale(1.19) translateY(1%) rotate(-1.5deg); } 100% { transform:scale(1.22) rotate(-2deg); filter:blur(5px); } }
+  .stone-strike #scenery img { animation:lose-focus 1.1s .13s ease-out both; }
+  @keyframes lose-focus { from { filter:blur(0); } to { filter:blur(5px); } }
   @keyframes lose-sight { 0%,12% { opacity:0; } 24% { opacity:.58; } 43% { opacity:.38; } 100% { opacity:1; } }
   @media (prefers-reduced-motion:reduce) { .stone-strike #scenery img { animation:none; } .stone-strike .tent-fx::after { animation:none; opacity:1; } }
   #portraits { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
