@@ -201,9 +201,7 @@ function setReadingMusic(c) {
 
 const tentImpact = new Audio("音效/帐内闷响.wav");
 tentImpact.volume = .68;
-let trailOpeningTimer;
 function show(c, i) {
-  clearTimeout(trailOpeningTimer);
   const strike = c === 4 && i === 10;
   el("game").classList.toggle("stone-raised", c === 4 && i === 9);
   el("game").classList.toggle("stone-strike", strike);
@@ -311,11 +309,6 @@ function show(c, i) {
     }));
     el("storyAction").hidden = false;
   } else if (task) el("next").textContent = task.title + "　›";
-  if (strike && task?.id === "struggle") {
-    trailOpeningTimer = setTimeout(() => {
-      if (!el("game").hidden && !el("activity").open && pendingTask() === task) advance();
-    }, 1800);
-  }
 }
 function firstPage(c) {
   return c < finalChapter ? -1 : 0;
@@ -452,7 +445,6 @@ restartDialog.onclose = () => {
 };
 el("resume").onclick = () => enterGame(chapter, line);
 function showTitlePage() {
-  clearTimeout(trailOpeningTimer);
   score.set("启程");
   el("game").hidden = true;
   if (titlePage.hidden) titlePage.hidden = false;
